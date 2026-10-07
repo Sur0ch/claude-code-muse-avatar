@@ -1,0 +1,6 @@
+{
+  "name": "muse-avatar",
+  "version": "0.1.0",
+  "description": "A Muse-style animated avatar pane that blinks, floats and reacts to Claude's activity.",
+  "types": "./types/index.d.ts"
+}

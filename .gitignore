@@ -1,0 +1,4 @@
+node_modules/
+.claude-plugin/types/
+# Frame files are built from your own clips (scripts/build-frames.sh).
+plugins/muse-avatar/assets/*.txt

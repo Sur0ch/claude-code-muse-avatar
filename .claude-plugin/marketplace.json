@@ -1,0 +1,12 @@
+{
+  "name": "muse-avatar",
+  "owner": { "name": "Arjun Kulshreshtha" },
+  "description": "A Claude Code mod that adds a Muse-style side pane with an animated avatar",
+  "plugins": [
+    {
+      "name": "muse-avatar",
+      "source": "./plugins/muse-avatar",
+      "description": "A Muse-style side pane with an animated avatar, session list, connectors, routines, character files and usage bars"
+    }
+  ]
+}
