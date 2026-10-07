@@ -1,4 +1,5 @@
 # claude-code-muse-avatar
+<img width="280" height="232" alt="Recording 2026-10-06 223211" src="https://github.com/user-attachments/assets/d6ed6cd5-cbc2-4eb1-8b24-2229b93fb7cc" />
 
 A [Claude Code](https://claude.com/claude-code) mod that adds a Muse-style side pane to the desktop app: an animated avatar that reacts to what Claude does, with your sessions, connectors, routines, character files and usage bars under it.
 
