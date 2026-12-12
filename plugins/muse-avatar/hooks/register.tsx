@@ -406,7 +406,9 @@ async function openPane($: any) {
   try {
     const opened = await $.ui.open({ id: PANE, title: NAME })
     await update($, isPaneUp, () => opened.isPlaced)
-    if (!opened.isPlaced) {
+    // `no-surface`: the app's window has not attached yet, as at a session's
+    // start. The pane stays open and shows once it does: nothing to say.
+    if (!opened.isPlaced && !String(opened.reason).startsWith('no-surface')) {
       $.ui.toast(`${NAME} のパネルを表示できません: ${opened.reason}`)
     }
   } catch (error) {
@@ -697,6 +699,20 @@ export const register: Register = (on, options) => {
     await update($, isPaneUp, () => false)
 
     return closed
+  })
+
+  // A window attached: a pane that waited for one is drawn now. The write
+  // redraws the band, which then hides the mini avatar.
+  on('session.attach', async ($, e, next) => {
+    const attached = await next(e)
+    try {
+      const isUp = (await $.ui.panes()).some((pane: { id: string; isPlaced: boolean }) => pane.id === PANE && pane.isPlaced)
+      await update($, isPaneUp, () => isUp)
+    } catch {
+      // The band asks again when it draws.
+    }
+
+    return attached
   })
 
   // The pane opened, by this mod or by the person (its tab, `/avatar`): the

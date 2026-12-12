@@ -272,3 +272,31 @@ describe('band', () => {
     expect((await m.findAll({ type: 'Button', key: 'open-po' })).length).toBe(1)
   })
 })
+
+describe('opening', () => {
+  const opening = async ($: any, on: any, reason: string) => {
+    const toasts: string[] = []
+    on('command.register', () => ({ value: { command: 'avatar' } }))
+    on('ui.open', () => ({ value: { isPlaced: false, reason } }))
+    on('ui.toast', (_: unknown, e: { text?: string }) => {
+      toasts.push(String(e.text ?? ''))
+      return { value: undefined }
+    })
+    on('fs.exists', () => ({ value: false }))
+    on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+    await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+    // /avatar waits for the open, where the session's start leaves it running.
+    await $.command.run({ command: 'avatar', args: '' })
+    return toasts
+  }
+
+  test('no toast while the window has not attached yet', async ($, on) => {
+    const toasts = await opening($, on, 'no-surface: no surface is attached ($.session.surfaces() is empty)')
+    expect(toasts.some(t => t.includes('パネル'))).toBe(false)
+  })
+
+  test('a toast when the pane cannot show for another reason', async ($, on) => {
+    const toasts = await opening($, on, 'under 144 columns (100 now)')
+    expect(toasts.some(t => t.includes('パネルを表示できません'))).toBe(true)
+  })
+})
