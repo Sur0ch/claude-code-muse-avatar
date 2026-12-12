@@ -43,12 +43,20 @@ claude plugin install muse-avatar@muse-avatar-ja
 | `startLarge` | オン | セッションの始めを大きい表示にする |
 | `showSessions` | オフ | セッション一覧のタブを出す（デスクトップ版は標準の一覧があるので普段はオフ） |
 
-値を変えるには、JSON を標準入力から渡します（文字コードは UTF-8）。
+値を変えるには：
 
-```
-echo {"avatarName":"くろ"} > values.json
-claude plugin configure muse-avatar@muse-avatar-ja --values-stdin < values.json
-```
+1. メモ帳で `values.json` を作り、変えたい設定だけを書きます。値はすべて `"` で囲んだ文字列にします（オン・オフも `"true"` / `"false"`）。
+   ```json
+   {"avatarName": "ミオ", "startLarge": "false"}
+   ```
+2. 文字コードを **UTF-8** にして保存します（Windows 11 のメモ帳は最初から UTF-8）。「UTF-8 (BOM 付き)」は読み込めないので選ばないでください。
+3. **コマンドプロンプト**で、`values.json` のあるフォルダから：
+   ```
+   claude plugin configure muse-avatar@muse-avatar-ja --values-stdin < values.json
+   ```
+4. 新しいセッションから反映されます。
+
+`echo` でファイルを作ったり、PowerShell のパイプで渡したりすると、日本語が UTF-8 にならず読み込みに失敗します。PowerShell は `<` も使えないので、コマンドプロンプトで実行してください。
 
 ## アバターを作る
 
