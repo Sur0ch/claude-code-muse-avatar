@@ -1,4 +1,6 @@
 node_modules/
 .claude-plugin/types/
-# Frame files are built from your own clips (scripts/build-frames.sh).
-plugins/muse-avatar/assets/*.txt
+# The avatar's frames are built from your own clips (scripts/build-avatar.py).
+plugins/muse-avatar/assets/*/
+# Your own clips.
+Avatar/

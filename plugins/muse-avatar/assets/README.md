@@ -1,3 +1,3 @@
-The four frame files go here: `idle.txt`, `working.txt`, `making.txt` and `levelup.txt`.
+アバターのコマ画像はここに入ります: アバターごとのフォルダ（`<名前>/small/` と `<名前>/large/`）の下に `idle.json`・`working.json`・`making.json`・`levelup.json`。
 
-Build them from your own clips with `scripts/build-frames.sh`. They are not in the repository.
+自分の動画から `scripts/build-avatar.py` で作ります。リポジトリには入っていません。

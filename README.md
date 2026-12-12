@@ -1,77 +1,105 @@
-# claude-code-muse-avatar
-<img width="280" height="232" alt="Recording 2026-10-06 223211" src="https://github.com/user-attachments/assets/d6ed6cd5-cbc2-4eb1-8b24-2229b93fb7cc" />
+# claude-code-muse-avatar（日本語環境向け改良版）
 
-A [Claude Code](https://claude.com/claude-code) mod that adds a Muse-style side pane to the desktop app: an animated avatar that reacts to what Claude does, with your sessions, connectors, routines, character files and usage bars under it.
+Claude Code デスクトップ版の右側に、**Claude の動きに合わせてアニメするアバター**のパネルを出す mod です。
+待っている・考えている・作業している・返事が終わった、の4つの状態で動きが変わります。
 
-## What you get
+[arjkul/claude-code-muse-avatar](https://github.com/arjkul/claude-code-muse-avatar) をもとに、日本語の Windows 環境で動くように直し、アバターを大きくくっきり出せるようにしたものです。
 
-- **An animated avatar** that plays a different clip for each state:
+> アバターの絵は入っていません。自分で用意した短い動画4本から作ります（下の「アバターを作る」）。
+> 絵がないあいだは、名前の頭文字の丸が出ます。
 
-  | State | Clip | When |
-  | --- | --- | --- |
-  | Idle | `idle` | Claude waits for you |
-  | Working | `working` | You sent a prompt and Claude thinks |
-  | Making | `making` | Claude runs a tool |
-  | Level up | `levelup` | A turn ends; plays once, then idle |
+## できること
 
-- **Four tabs** under the avatar:
-  - **Sessions:** your recent sessions across all projects, newest first.
-  - **Connectors:** each MCP server and whether it is connected, needs sign-in or failed.
-  - **Routines:** your scheduled tasks, with their descriptions.
-  - **Character:** a one-line "vibe" from your global `CLAUDE.md`, and buttons that open your global `CLAUDE.md`, the project `CLAUDE.md` and each memory file.
-- **Usage bars** at the bottom: context window, 5-hour limit and weekly limit, plus the session cost.
-- **A mini avatar** above the prompt when the pane is closed. Its button opens the pane and hides the left sidebar (Ctrl+B).
-- **An "Edit local CLAUDE.md" button** above the prompt.
+- **動くアバター**：状態ごとに別の動き。切り替わりは0.4秒で溶け込み、1つの動きは最低2.5秒続くので、ツールが続いてもちらつきません。
+  | 状態 | ファイル名 | いつ | 再生 |
+  | --- | --- | --- | --- |
+  | 待機 | `idle` | 入力を待っているとき | くり返し |
+  | 考え中 | `working` | 送信のあと、考えているとき | くり返し |
+  | 作業中 | `making` | ツールを動かしているとき | くり返し |
+  | 完了 | `levelup` | 返事が終わったとき | 1回、そのあと待機へ |
+- **着替え**：アバターを何人分でも入れておけて、パネルの `⇄` ボタンで切り替え（選んだものは次のセッションでも続く）。
+- **大きい表示**：アバターをパネルの幅いっぱいに出す（初期設定）。`⤡` / `⤢` ボタンで通常の表示と切り替え。
+- **使用量**：コンテキスト・5時間枠・週の枠のバーと、このセッションのトークン消費（入力・出力）。
+- **タブ**（通常の表示）：コネクタの接続状態、ルーチン、`CLAUDE.md` とメモリーファイルを開くボタン。セッション一覧のタブは設定でオンにできます。
+- **小さいアバター**：パネルを閉じているあいだ、入力欄の上に出ます。
 
-## Install
+## 入れる
 
-```bash
-claude plugin marketplace add arjkul/claude-code-muse-avatar
-claude plugin install muse-avatar@muse-avatar
+```
+claude plugin marketplace add Sur0ch/claude-code-muse-avatar
+claude plugin install muse-avatar@muse-avatar-ja
 ```
 
-Start a new session. Run `/avatar` to open the pane again after you close it. Turn the mod off with `claude plugin disable muse-avatar@muse-avatar`.
+新しいセッションを開くとパネルが出ます。閉じたあとは `/avatar` で開けます。
+外すときは `claude plugin uninstall muse-avatar@muse-avatar-ja`。
 
-## Add your own avatar
+## 設定
 
-The repository has no avatar clips. Without them the mod draws a plain mark in the circle and everything else works.
+`claude plugin configure muse-avatar@muse-avatar-ja` で見られます。
 
-To add an avatar, make four short square clips (about 8 seconds each) and run:
+| 設定 | 初期値 | 内容 |
+| --- | --- | --- |
+| `avatarName` | `Po` | パネルとボタンに出る名前 |
+| `startLarge` | オン | セッションの始めを大きい表示にする |
+| `showSessions` | オフ | セッション一覧のタブを出す（デスクトップ版は標準の一覧があるので普段はオフ） |
 
-```bash
-scripts/build-frames.sh idle.mp4 working.mp4 making.mp4 levelup.mp4
+値を変えるには、JSON を標準入力から渡します（文字コードは UTF-8）。
+
+```
+echo {"avatarName":"くろ"} > values.json
+claude plugin configure muse-avatar@muse-avatar-ja --values-stdin < values.json
 ```
 
-This needs `ffmpeg`. It writes four frame files to `plugins/muse-avatar/assets/`. Use clips you have the right to use.
+## アバターを作る
 
-To change the name under the avatar, edit the `Po` strings in `plugins/muse-avatar/hooks/register.tsx`.
+動画4本（`idle.mp4`・`working.mp4`・`making.mp4`・`levelup.mp4`）を1つのフォルダに入れて：
 
-## How it works
+```
+python scripts/build-avatar.py <動画のフォルダ> [名前]
+```
 
-It is a Claude Code *mod*: a plugin of function hooks.
+`ffmpeg` と Python の `Pillow` が必要です。`plugins/muse-avatar/assets/<名前>/` の下にコマ画像ができます（名前を省くとフォルダ名）。
+別の動画のフォルダでもう一度動かせば、アバターが増えます。
 
-- `ui.render` on `Pane` draws the side pane; `ui.render` on `AbovePrompt` draws the band with the mini avatar.
-- Each clip is one JPEG strip of 77 frames inside an SVG. An SVG `<animate>` steps through the strip, so the pane is not redrawn for each frame. A redraw at the frame rate makes the buttons in the same pane lose clicks.
-- `prompt.submit`, `tool.call` and `turn.complete` pick the clip. `session.measure` feeds the usage bars.
-- The session list reads the titles from the session files in `~/.claude/projects`. The connector list comes from `claude mcp list`. The routines come from `~/.claude/scheduled-tasks`.
+素材のコツ：
 
-## Limits
+- **正方形**、256〜512px 四方。**2〜8秒**。mp4 のほか ffmpeg が読める形式なら何でも。
+- 丸く切り抜かれるので、**顔を真ん中に大きく**（胸から上くらい）。背景は白か単色。
+- 4本で絵柄とキャラの位置をそろえる。動きの違いははっきりめに。
+- くり返す3本は、スクリプトが最後の0.5秒を最初に溶け込ませるので、継ぎ目で跳びません。
+- **使う権利のある絵だけ**を使ってください（このリポジトリのライセンスは絵には及びません）。
 
-- **Windows only for now.** The session list, the file buttons and the sidebar shortcut use PowerShell, `cmd` and VS Code (or Notepad).
-- **Desktop app only.** In the terminal the pane shows the name and the status as text.
-- The pane docks on the right. A mod cannot draw at the top of the window or beside the prompt box.
-- The connector list is read-only. The mod API cannot turn a connector on or off.
-- The routine list has no run times. The desktop app holds them and a mod cannot read them.
-- The session titles are text. A mod cannot open a session from a click.
-- The mod API is early access and may change between Claude Code releases. Built and tested on Claude Code 2.1.289.
+### 仕組み
 
-## Develop
+デスクトップ版の Svg 要素は1つ 131072 文字までなので、くっきりした動画は1枚に収まりません。
+スクリプトはコマを JPEG にして、上限に収まる束（セグメント）に分けます。mod はセグメントを重ねて描き、
+各コマを SMIL で自分の時間だけ見せます。通常用（120px）と大きい表示用（320px）の2組を作ります。
 
-```bash
+## 元の版からの変更
+
+- **セッション一覧が軽い**：毎ターン全セッションの記録（数百MB）を読み直していたのを、変わったファイルの末尾だけ読むように。
+- **日本語環境の修正**：日本語のフォルダ名・タイトルの文字化け、メモリーファイルのボタンが出ない、`CLAUDE.md` の日本語の1行を拾わない、を修正。PowerShell・cmd の出力に頼らない作りに。
+- **コネクタの確認**（全 MCP サーバーの起動を伴う）はタブを開いたときだけ。
+- 表示を日本語に。名前・大きい表示・セッションタブを設定に。
+- 金額の代わりにトークン消費を表示（定額プランでは金額が請求額ではないため）。
+- アバターを分割方式にして大きい表示に対応。切り替えのちらつきを抑えた。
+
+## 制限
+
+- **Windows のデスクトップ版のみ**で確かめています。ターミナルでは名前と状態の文字だけです。
+- mod の仕組み（プラグインのフック API）は早期アクセスで、Claude Code の更新で動かなくなることがあります。Claude Code 2.1.345 で確かめました。
+- セッション一覧のタイトルは表示だけです（mod からはデスクトップ版のセッションを開けません）。
+- トークン消費は、mod が読み込まれてからの各ターンの合計です。
+
+## 開発
+
+```
 claude plugin validate plugins/muse-avatar
 claude plugin test plugins/muse-avatar
 ```
 
-## Disclaimer
+## ライセンス・クレジット
 
-Unofficial project. The layout is inspired by the Muse assistant panel. This project is not affiliated with, endorsed by or sponsored by Muse or Anthropic. The MIT license covers the code only; it does not cover any avatar clips you add.
+MIT。元の作品 [arjkul/claude-code-muse-avatar](https://github.com/arjkul/claude-code-muse-avatar)（© 2026 Arjun Kulshreshtha）の著作権表示とライセンスは `LICENSE` にそのまま残しています。
+
+非公式のプロジェクトです。Muse、Anthropic とは関係がなく、承認や支援も受けていません。

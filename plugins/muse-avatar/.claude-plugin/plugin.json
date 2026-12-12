@@ -1,6 +1,29 @@
 {
   "name": "muse-avatar",
-  "version": "0.1.0",
-  "description": "A Muse-style animated avatar pane that blinks, floats and reacts to Claude's activity.",
-  "types": "./types/index.d.ts"
+  "version": "0.3.0",
+  "description": "Claude の動きに合わせてアニメするアバターのサイドパネル（日本語環境向け）",
+  "author": {
+    "name": "Sur0ch"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "avatarName": {
+      "type": "string",
+      "title": "アバターの名前",
+      "description": "パネルとボタンに出る名前",
+      "default": "Po"
+    },
+    "startLarge": {
+      "type": "boolean",
+      "title": "大きい表示で始める",
+      "description": "セッションの始めにアバターを大きく表示する（パネルの ⤢ / ⤡ ボタンでその場で切り替えられる）",
+      "default": true
+    },
+    "showSessions": {
+      "type": "boolean",
+      "title": "セッションタブを出す",
+      "description": "パネルに最近のセッション一覧のタブを出す（デスクトップ版は標準の一覧があるので普段はオフ）",
+      "default": false
+    }
+  }
 }
